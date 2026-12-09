@@ -5,37 +5,7 @@ import { categorie, movimenti } from "@/db/schema";
 import { monthRange, type Month } from "@/lib/month";
 import type { MovimentoInput } from "@/lib/movimenti-validation";
 
-const CATEGORIE_DEFAULT = [
-  "Stipendio",
-  "Casa",
-  "Spesa alimentare",
-  "Auto e trasporti",
-  "Salute",
-  "Svago",
-  "Abbonamenti",
-  "Altro",
-];
-
 // Ogni dato è sempre filtrato per userId: un utente non vede mai dati altrui.
-
-export async function listCategorie(userId: string) {
-  const rows = await db
-    .select({ id: categorie.id, nome: categorie.nome })
-    .from(categorie)
-    .where(eq(categorie.userId, userId))
-    .orderBy(categorie.nome);
-  if (rows.length > 0) return rows;
-
-  await db
-    .insert(categorie)
-    .values(CATEGORIE_DEFAULT.map((nome) => ({ userId, nome })))
-    .onConflictDoNothing();
-  return db
-    .select({ id: categorie.id, nome: categorie.nome })
-    .from(categorie)
-    .where(eq(categorie.userId, userId))
-    .orderBy(categorie.nome);
-}
 
 export async function listMovimenti(userId: string, month: Month) {
   const { start, end } = monthRange(month);

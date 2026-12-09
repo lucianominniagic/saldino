@@ -2,6 +2,12 @@
 
 Gestione spese di famiglia: Next.js + MUI + Postgres (Drizzle).
 
+## Funzionalità
+
+- Movimenti di entrata e uscita, con importi mostrati in euro.
+- Gestione categorie personali da `/categorie`: aggiunta, rinomina ed eliminazione.
+- Eliminando una categoria, i movimenti restano salvati ma non avranno categoria.
+
 ## Setup locale
 
 1. Avvia il container Postgres (`pg-docker`, porta 5433) e crea il database: `CREATE DATABASE saldino;`

@@ -4,7 +4,8 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import { logout } from "@/app/actions/auth";
-import { listCategorie, listMovimenti } from "@/db/movimenti";
+import { listCategorie } from "@/db/categorie";
+import { listMovimenti } from "@/db/movimenti";
 import { getCurrentUser, verifySession } from "@/lib/dal";
 import {
   currentMonth,
@@ -20,6 +21,9 @@ async function UserBar() {
   return (
     <>
       <Typography variant="body2">{user.email}</Typography>
+      <Button href="/categorie" size="small">
+        Categorie
+      </Button>
       <form action={logout}>
         <Button type="submit" size="small">
           Esci
