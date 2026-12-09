@@ -8,7 +8,7 @@
     "start": "next start",
     "prepare": "husky",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
