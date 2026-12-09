@@ -8,6 +8,13 @@
       "when": 1796830859291,
       "tag": "0000_large_doorman",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796833491901,
+      "tag": "0001_milky_gauntlet",
+      "breakpoints": true
     }
   ]
 }

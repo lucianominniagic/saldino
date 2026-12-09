@@ -4,7 +4,16 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import { logout } from "@/app/actions/auth";
-import { getCurrentUser } from "@/lib/dal";
+import { listCategorie, listMovimenti } from "@/db/movimenti";
+import { getCurrentUser, verifySession } from "@/lib/dal";
+import {
+  currentMonth,
+  formatMonthParam,
+  monthLabel,
+  parseMonth,
+  shiftMonth,
+} from "@/lib/month";
+import { MovimentiView } from "./movimenti/movimenti-view";
 
 async function UserBar() {
   const user = await getCurrentUser();
@@ -20,10 +29,43 @@ async function UserBar() {
   );
 }
 
-export default function Home() {
+async function Movimenti({
+  searchParams,
+}: {
+  searchParams: PageProps<"/">["searchParams"];
+}) {
+  const { userId } = await verifySession();
+  const { m } = await searchParams;
+  const month = parseMonth(typeof m === "string" ? m : undefined);
+
+  const [rows, categorie] = await Promise.all([
+    listMovimenti(userId, month),
+    listCategorie(userId),
+  ]);
+
+  const now = currentMonth();
+  const isCurrent = month.year === now.year && month.month === now.month;
+  const today = new Date();
+  const defaultDate = isCurrent
+    ? `${formatMonthParam(month)}-${String(today.getDate()).padStart(2, "0")}`
+    : `${formatMonthParam(month)}-01`;
+
+  return (
+    <MovimentiView
+      rows={rows}
+      categorie={categorie}
+      monthLabel={monthLabel(month)}
+      prevHref={`/?m=${formatMonthParam(shiftMonth(month, -1))}`}
+      nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}`}
+      defaultDate={defaultDate}
+    />
+  );
+}
+
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <Container sx={{ py: 4 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
         <Typography variant="h4" component="h1" sx={{ flexGrow: 1 }}>
           Saldino
         </Typography>
@@ -31,6 +73,9 @@ export default function Home() {
           <UserBar />
         </Suspense>
       </Box>
+      <Suspense fallback={null}>
+        <Movimenti searchParams={searchParams} />
+      </Suspense>
     </Container>
   );
 }

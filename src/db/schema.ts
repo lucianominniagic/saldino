@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -35,7 +36,10 @@ export const categorie = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     nome: text("nome").notNull(),
   },
-  (t) => [index("categorie_user_idx").on(t.userId)],
+  (t) => [
+    index("categorie_user_idx").on(t.userId),
+    unique("categorie_user_nome_uq").on(t.userId, t.nome),
+  ],
 );
 
 export const movimenti = pgTable(

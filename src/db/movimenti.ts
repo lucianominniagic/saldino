@@ -1,0 +1,108 @@
+import "server-only";
+import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { db } from "@/db";
+import { categorie, movimenti } from "@/db/schema";
+import { monthRange, type Month } from "@/lib/month";
+import type { MovimentoInput } from "@/lib/movimenti-validation";
+
+const CATEGORIE_DEFAULT = [
+  "Stipendio",
+  "Casa",
+  "Spesa alimentare",
+  "Auto e trasporti",
+  "Salute",
+  "Svago",
+  "Abbonamenti",
+  "Altro",
+];
+
+// Ogni dato è sempre filtrato per userId: un utente non vede mai dati altrui.
+
+export async function listCategorie(userId: string) {
+  const rows = await db
+    .select({ id: categorie.id, nome: categorie.nome })
+    .from(categorie)
+    .where(eq(categorie.userId, userId))
+    .orderBy(categorie.nome);
+  if (rows.length > 0) return rows;
+
+  await db
+    .insert(categorie)
+    .values(CATEGORIE_DEFAULT.map((nome) => ({ userId, nome })))
+    .onConflictDoNothing();
+  return db
+    .select({ id: categorie.id, nome: categorie.nome })
+    .from(categorie)
+    .where(eq(categorie.userId, userId))
+    .orderBy(categorie.nome);
+}
+
+export async function listMovimenti(userId: string, month: Month) {
+  const { start, end } = monthRange(month);
+  return db
+    .select({
+      id: movimenti.id,
+      tipo: movimenti.tipo,
+      strumento: movimenti.strumento,
+      importoCentesimi: movimenti.importoCentesimi,
+      data: movimenti.data,
+      descrizione: movimenti.descrizione,
+      contabilizzato: movimenti.contabilizzato,
+      categoriaId: movimenti.categoriaId,
+      categoriaNome: categorie.nome,
+    })
+    .from(movimenti)
+    .leftJoin(categorie, eq(movimenti.categoriaId, categorie.id))
+    .where(
+      and(
+        eq(movimenti.userId, userId),
+        gte(movimenti.data, start),
+        lt(movimenti.data, end),
+      ),
+    )
+    .orderBy(desc(movimenti.data), desc(movimenti.createdAt));
+}
+
+export async function categoriaAppartieneA(
+  userId: string,
+  categoriaId: string,
+) {
+  const [row] = await db
+    .select({ id: categorie.id })
+    .from(categorie)
+    .where(and(eq(categorie.id, categoriaId), eq(categorie.userId, userId)))
+    .limit(1);
+  return !!row;
+}
+
+export async function createMovimento(userId: string, input: MovimentoInput) {
+  await db.insert(movimenti).values({ userId, ...input });
+}
+
+export async function updateMovimento(
+  userId: string,
+  id: string,
+  input: MovimentoInput,
+) {
+  await db
+    .update(movimenti)
+    .set(input)
+    .where(and(eq(movimenti.id, id), eq(movimenti.userId, userId)));
+}
+
+export async function deleteMovimento(userId: string, id: string) {
+  await db
+    .delete(movimenti)
+    .where(and(eq(movimenti.id, id), eq(movimenti.userId, userId)));
+}
+
+export async function setContabilizzato(
+  userId: string,
+  id: string,
+  contabilizzato: boolean,
+) {
+  await db
+    .update(movimenti)
+    .set({ contabilizzato })
+    .where(and(eq(movimenti.id, id), eq(movimenti.userId, userId)));
+}
