@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centesimiToInput, parseEuro } from "./money";
+import { centesimiToInput, parseEuro, parseSaldoInizialeEuro } from "./money";
 
 describe("parseEuro", () => {
   it.each([
@@ -28,5 +28,24 @@ describe("centesimiToInput", () => {
   it("formatta per il campo di input", () => {
     expect(centesimiToInput(1250)).toBe("12,50");
     expect(centesimiToInput(5)).toBe("0,05");
+    expect(centesimiToInput(-123450)).toBe("-1234,50");
   });
+});
+
+describe("parseSaldoInizialeEuro", () => {
+  it.each([
+    ["0", 0],
+    ["1.234,56", 123456],
+    ["-12,50", -1250],
+    ["-1.234,56", -123456],
+  ])("%s -> %i", (input, expected) => {
+    expect(parseSaldoInizialeEuro(input)).toBe(expected);
+  });
+
+  it.each(["", "abc", "12,345", "21474836,48", "-21474836,49"])(
+    "rifiuta %j",
+    (input) => {
+      expect(parseSaldoInizialeEuro(input)).toBeNull();
+    },
+  );
 });

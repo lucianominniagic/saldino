@@ -15,6 +15,13 @@
       "when": 1796833491901,
       "tag": "0001_milky_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796836413761,
+      "tag": "0002_minor_swarm",
+      "breakpoints": true
     }
   ]
 }

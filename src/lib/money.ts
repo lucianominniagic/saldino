@@ -8,7 +8,7 @@ export function formatEuro(centesimi: number): string {
 }
 
 // Converte "12,50", "12.50" o "1.234,56" in centesimi interi. null se non valido o <= 0.
-export function parseEuro(input: string): number | null {
+function parseEuroMagnitude(input: string): number | null {
   let s = input.trim().replace(/\s/g, "").replace(/€/g, "");
   if (!s) return null;
 
@@ -19,14 +19,32 @@ export function parseEuro(input: string): number | null {
   if (!m) return null;
 
   const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0);
-  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > 2_147_483_647)
-    return null;
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function parseEuro(input: string): number | null {
+  const cents = parseEuroMagnitude(input);
+  if (cents === null || cents <= 0 || cents > 2_147_483_647) return null;
+  return cents;
+}
+
+export function parseSaldoInizialeEuro(input: string): number | null {
+  const normalized = input.trim();
+  const negative = normalized.startsWith("-");
+  const magnitude = parseEuroMagnitude(
+    negative ? normalized.slice(1) : normalized,
+  );
+  if (magnitude === null) return null;
+
+  const cents = negative ? -magnitude : magnitude;
+  if (cents < -2_147_483_648 || cents > 2_147_483_647) return null;
   return cents;
 }
 
 // Per precompilare il campo importo in modifica
 export function centesimiToInput(centesimi: number): string {
-  const euro = Math.floor(centesimi / 100);
-  const cents = String(centesimi % 100).padStart(2, "0");
-  return `${euro},${cents}`;
+  const magnitude = Math.abs(centesimi);
+  const euro = Math.floor(magnitude / 100);
+  const cents = String(magnitude % 100).padStart(2, "0");
+  return `${centesimi < 0 ? "-" : ""}${euro},${cents}`;
 }

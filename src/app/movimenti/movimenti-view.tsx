@@ -23,6 +23,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { removeMovimento, toggleContabilizzato } from "@/app/actions/movimenti";
 import { formatEuro } from "@/lib/money";
+import { SaldoCard } from "@/app/saldo/saldo-card";
 import { MovimentoDialog, STRUMENTO_LABEL } from "./movimento-dialog";
 import type { MovimentoRow } from "./types";
 
@@ -33,6 +34,8 @@ type Props = {
   prevHref: string;
   nextHref: string;
   defaultDate: string;
+  saldoCentesimi: number;
+  saldoInizialeCentesimi: number;
 };
 
 export function MovimentiView({
@@ -42,6 +45,8 @@ export function MovimentiView({
   prevHref,
   nextHref,
   defaultDate,
+  saldoCentesimi,
+  saldoInizialeCentesimi,
 }: Props) {
   const [dialog, setDialog] = useState<
     { open: false } | { open: true; movimento: MovimentoRow | null }
@@ -50,6 +55,10 @@ export function MovimentiView({
 
   return (
     <>
+      <SaldoCard
+        saldoCentesimi={saldoCentesimi}
+        saldoInizialeCentesimi={saldoInizialeCentesimi}
+      />
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
         <IconButton
           component={Link}

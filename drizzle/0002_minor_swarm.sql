@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "saldo_iniziale_centesimi" integer DEFAULT 0 NOT NULL;

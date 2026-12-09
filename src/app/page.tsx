@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { logout } from "@/app/actions/auth";
 import { listCategorie } from "@/db/categorie";
 import { listMovimenti } from "@/db/movimenti";
+import { getSaldoBancario } from "@/db/saldo";
 import { getCurrentUser, verifySession } from "@/lib/dal";
 import {
   currentMonth,
@@ -42,9 +43,10 @@ async function Movimenti({
   const { m } = await searchParams;
   const month = parseMonth(typeof m === "string" ? m : undefined);
 
-  const [rows, categorie] = await Promise.all([
+  const [rows, categorie, saldo] = await Promise.all([
     listMovimenti(userId, month),
     listCategorie(userId),
+    getSaldoBancario(userId),
   ]);
 
   const now = currentMonth();
@@ -58,6 +60,8 @@ async function Movimenti({
     <MovimentiView
       rows={rows}
       categorie={categorie}
+      saldoCentesimi={saldo.saldoCentesimi}
+      saldoInizialeCentesimi={saldo.saldoInizialeCentesimi}
       monthLabel={monthLabel(month)}
       prevHref={`/?m=${formatMonthParam(shiftMonth(month, -1))}`}
       nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}`}
