@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "prepare": "husky",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -13,6 +14,13 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,yml,css}": "prettier --write"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -38,6 +46,8 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^5",

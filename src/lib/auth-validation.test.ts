@@ -19,7 +19,9 @@ describe("validateCredentials", () => {
   });
 
   it("al login non impone la lunghezza minima", () => {
-    const r = validateCredentials("a@b.it", "x", { checkPasswordLength: false });
+    const r = validateCredentials("a@b.it", "x", {
+      checkPasswordLength: false,
+    });
     expect(r.ok).toBe(true);
   });
 });
