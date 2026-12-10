@@ -10,9 +10,11 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "npm run db:migrate:e2e && playwright test",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:e2e": "drizzle-kit migrate --config=drizzle.config.e2e.ts",
     "db:studio": "drizzle-kit studio"
   },
   "lint-staged": {

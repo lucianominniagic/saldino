@@ -26,3 +26,13 @@ Gestione spese di famiglia: Next.js + MUI + Postgres (Drizzle).
 ## Script
 
 `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `db:generate`, `db:migrate`, `db:studio`.
+
+## Test end-to-end
+
+I test E2E usano Playwright e richiedono un database PostgreSQL separato, con nome che termina in `_e2e`.
+Non usano né svuotano il database di sviluppo.
+
+1. Crea `saldino_e2e` nel container Postgres.
+2. Copia `.env.e2e.example` in `.env.e2e` e imposta `DATABASE_URL_E2E`.
+3. Installa Chromium con `npx playwright install chromium`.
+4. Esegui `npm run test:e2e` (lo script applica le migrazioni prima dei test).
