@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import CssBaseline from "@mui/material/CssBaseline";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
+import { AppThemeProvider } from "./theme-provider";
 
 export const metadata: Metadata = {
   title: "Saldino",
@@ -9,11 +11,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="it">
+    <html lang="it" suppressHydrationWarning>
       <body>
+        <InitColorSchemeScript defaultMode="dark" />
         <AppRouterCacheProvider>
-          <CssBaseline />
-          {children}
+          <AppThemeProvider>
+            <CssBaseline />
+            {children}
+          </AppThemeProvider>
         </AppRouterCacheProvider>
       </body>
     </html>
