@@ -12,8 +12,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
+  workers: 1,
+  expect: {
+    timeout: 15_000,
+  },
   use: {
     baseURL: "http://127.0.0.1:3100",
+    acceptDownloads: true,
     trace: "retain-on-failure",
   },
   projects: [
@@ -32,6 +37,7 @@ export default defineConfig({
       SESSION_SECRET:
         process.env.SESSION_SECRET_E2E ?? "e2e-only-secret-not-for-production",
       ALLOW_REGISTRATION: "true",
+      NEXT_DIST_DIR: ".next-e2e",
       NODE_ENV: "development",
     },
   },

@@ -9,7 +9,7 @@ test("a user can register, log out, and log in", async ({ page }) => {
   await logout(page);
 
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByRole("textbox", { name: "Password" }).fill(password);
   await page.getByRole("button", { name: "Accedi" }).click();
 
   await expect(page).toHaveURL("/");
@@ -33,7 +33,7 @@ test("invalid credentials do not create an authenticated session", async ({
   await register(page, email);
   await logout(page);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("textbox", { name: "Password" }).fill("wrong-password");
   await page.getByRole("button", { name: "Accedi" }).click();
 
   await expect(page.getByText("Credenziali non valide")).toBeVisible();

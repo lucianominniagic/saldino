@@ -310,6 +310,7 @@ export function MovimentiView({
                   <Tooltip title="Modifica">
                     <IconButton
                       size="small"
+                      aria-label="Modifica movimento"
                       onClick={() => setDialog({ open: true, movimento: r })}
                     >
                       <EditIcon fontSize="small" />
@@ -319,6 +320,7 @@ export function MovimentiView({
                     <IconButton
                       size="small"
                       disabled={pending}
+                      aria-label="Elimina movimento"
                       onClick={() => setDeleting(r)}
                     >
                       <DeleteIcon fontSize="small" />

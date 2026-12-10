@@ -84,6 +84,7 @@ export function AppNavigation({
             width={1024}
             height={330}
             sizes="(max-width: 600px) 44vw, 190px"
+            loading="eager"
             style={{
               display: "block",
               width: "clamp(150px, 44vw, 190px)",
