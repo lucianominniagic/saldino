@@ -12,6 +12,9 @@ const theme = createTheme({
           default: "#242830",
           paper: "#30353e",
         },
+        error: {
+          main: "#FF8A80",
+        },
       },
     },
   },
