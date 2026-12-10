@@ -1,7 +1,6 @@
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -11,6 +10,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
+import { AppNavigation } from "@/app/app-navigation";
 import { formatEuro } from "@/lib/money";
 import type { RiepilogoGruppo, RiepilogoMensile } from "@/lib/report";
 
@@ -26,12 +26,14 @@ export function ReportView({
   prevHref,
   nextHref,
   movementsHref,
+  annualReportHref,
 }: {
   report: RiepilogoMensile;
   monthLabel: string;
   prevHref: string;
   nextHref: string;
   movementsHref: string;
+  annualReportHref: string;
 }) {
   return (
     <Box>
@@ -51,10 +53,11 @@ export function ReportView({
         >
           Report mensile
         </Typography>
-        <Button href={movementsHref} sx={{ width: { xs: "100%", sm: "auto" } }}>
-          Movimenti
-        </Button>
       </Box>
+      <AppNavigation
+        current="report"
+        hrefs={{ movimenti: movementsHref, "report-annuale": annualReportHref }}
+      />
 
       <Box
         sx={{

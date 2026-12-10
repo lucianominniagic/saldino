@@ -1,0 +1,127 @@
+import type { ReactNode } from "react";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import BottomNavigation from "@mui/material/BottomNavigation";
+import BottomNavigationAction from "@mui/material/BottomNavigationAction";
+import Paper from "@mui/material/Paper";
+
+type AppSection = "movimenti" | "categorie" | "report" | "report-annuale";
+type NavigationHrefs = Partial<Record<AppSection, string>>;
+
+const LINKS: {
+  section: AppSection;
+  label: string;
+  desktopLabel?: string;
+  href: string;
+  icon: ReactNode;
+}[] = [
+  {
+    section: "movimenti",
+    label: "Movimenti",
+    href: "/",
+    icon: <HomeOutlinedIcon />,
+  },
+  {
+    section: "categorie",
+    label: "Categorie",
+    href: "/categorie",
+    icon: <CategoryOutlinedIcon />,
+  },
+  {
+    section: "report",
+    label: "Mensile",
+    desktopLabel: "Report mensile",
+    href: "/report",
+    icon: <AssessmentOutlinedIcon />,
+  },
+  {
+    section: "report-annuale",
+    label: "Annuale",
+    desktopLabel: "Report annuale",
+    href: "/report/annuale",
+    icon: <CalendarMonthOutlinedIcon />,
+  },
+];
+
+export function AppNavigation({
+  current,
+  hrefs,
+}: {
+  current: AppSection;
+  hrefs?: NavigationHrefs;
+}) {
+  return (
+    <Box component="nav" aria-label="Navigazione principale">
+      <Box
+        sx={{
+          display: { xs: "none", sm: "flex" },
+          flexWrap: "wrap",
+          gap: 0.5,
+          width: "fit-content",
+          mb: 2,
+        }}
+      >
+        {LINKS.map(({ section, label, desktopLabel, href }) => (
+          <Button
+            key={section}
+            href={hrefs?.[section] ?? href}
+            variant={current === section ? "contained" : "text"}
+            aria-current={current === section ? "page" : undefined}
+            size="small"
+          >
+            {desktopLabel ?? label}
+          </Button>
+        ))}
+      </Box>
+      <Paper
+        elevation={8}
+        sx={{
+          display: { xs: "block", sm: "none" },
+          position: "fixed",
+          zIndex: "appBar",
+          right: 0,
+          bottom: 0,
+          left: 0,
+          pb: "env(safe-area-inset-bottom)",
+          borderTop: 1,
+          borderColor: "divider",
+          overflowX: "auto",
+          overflowY: "hidden",
+          overscrollBehaviorX: "contain",
+          WebkitOverflowScrolling: "touch",
+        }}
+      >
+        <BottomNavigation
+          value={current}
+          showLabels
+          sx={{
+            width: "max-content",
+            minWidth: "100%",
+            height: 64,
+            justifyContent: "flex-start",
+          }}
+        >
+          {LINKS.map(({ section, label, href, icon }) => (
+            <BottomNavigationAction
+              key={section}
+              value={section}
+              label={label}
+              icon={icon}
+              href={hrefs?.[section] ?? href}
+              aria-current={current === section ? "page" : undefined}
+              sx={{
+                flex: "0 0 clamp(72px, 25vw, 150px)",
+                minWidth: 0,
+                px: 0.5,
+              }}
+            />
+          ))}
+        </BottomNavigation>
+      </Paper>
+    </Box>
+  );
+}

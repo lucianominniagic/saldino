@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
+import { AppNavigation } from "@/app/app-navigation";
 import { logout } from "@/app/actions/auth";
 import { listCategorie } from "@/db/categorie";
 import { listMovimenti } from "@/db/movimenti";
@@ -37,12 +38,6 @@ async function UserBar() {
       >
         {user.email}
       </Typography>
-      <Button href="/categorie" size="small">
-        Categorie
-      </Button>
-      <Button href="/report" size="small">
-        Report
-      </Button>
       <form action={logout}>
         <Button type="submit" size="small">
           Esci
@@ -92,7 +87,7 @@ async function Movimenti({
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <Container sx={{ py: { xs: 2, sm: 4 } }}>
+    <Container sx={{ py: { xs: 2, sm: 4 }, pb: { xs: 11, sm: 4 } }}>
       <Box
         sx={{
           display: "flex",
@@ -114,6 +109,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <UserBar />
         </Suspense>
       </Box>
+      <AppNavigation current="movimenti" />
       <Suspense fallback={null}>
         <Movimenti searchParams={searchParams} />
       </Suspense>

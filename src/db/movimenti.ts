@@ -64,6 +64,32 @@ export async function listMovimentiReport(userId: string, month: Month) {
     );
 }
 
+export async function listMovimentiReportAnnuale(userId: string, year: number) {
+  const start = `${year}-01-01`;
+  const end = `${year + 1}-01-01`;
+  const monthExpression =
+    sql<number>`extract(month from ${movimenti.data})::int`.mapWith(Number);
+
+  return db
+    .select({
+      month: monthExpression,
+      type: movimenti.tipo,
+      accounted: movimenti.contabilizzato,
+      amountCents: sql<number>`sum(${movimenti.importoCentesimi})`.mapWith(
+        Number,
+      ),
+    })
+    .from(movimenti)
+    .where(
+      and(
+        eq(movimenti.userId, userId),
+        gte(movimenti.data, start),
+        lt(movimenti.data, end),
+      ),
+    )
+    .groupBy(monthExpression, movimenti.tipo, movimenti.contabilizzato);
+}
+
 export async function categoriaAppartieneA(
   userId: string,
   categoriaId: string,

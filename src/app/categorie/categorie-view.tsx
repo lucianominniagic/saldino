@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import Link from "next/link";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -171,16 +170,6 @@ export function CategorieView({ categorie }: { categorie: Categoria[] }) {
           </TableBody>
         </Table>
       </TableContainer>
-
-      <Box sx={{ mt: 2 }}>
-        <Button
-          component={Link}
-          href="/"
-          sx={{ width: { xs: "100%", sm: "auto" } }}
-        >
-          Torna ai movimenti
-        </Button>
-      </Box>
 
       <CategoriaDialog
         categoria={editing ?? null}

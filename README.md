@@ -6,6 +6,7 @@ Gestione spese di famiglia: Next.js + MUI + Postgres (Drizzle).
 
 - Movimenti di entrata e uscita, con importi mostrati in euro.
 - Report mensile con saldo contabilizzato e riepiloghi per categoria e strumento, distinguendo gli importi in sospeso.
+- Report annuale con entrate e uscite mese per mese e saldi a inizio e fine anno.
 - Tema scuro predefinito.
 - Gestione categorie personali da `/categorie`: aggiunta, rinomina ed eliminazione.
 - Eliminando una categoria, i movimenti restano salvati ma non avranno categoria.

@@ -5,7 +5,16 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 
 const theme = createTheme({
   cssVariables: true,
-  colorSchemes: { dark: true },
+  colorSchemes: {
+    dark: {
+      palette: {
+        background: {
+          default: "#242830",
+          paper: "#30353e",
+        },
+      },
+    },
+  },
   defaultColorScheme: "dark",
 });
 
