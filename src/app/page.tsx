@@ -21,8 +21,22 @@ import { MovimentiView } from "./movimenti/movimenti-view";
 async function UserBar() {
   const user = await getCurrentUser();
   return (
-    <>
-      <Typography variant="body2">{user.email}</Typography>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: { xs: "space-between", sm: "flex-end" },
+        flexWrap: "wrap",
+        gap: { xs: 0.5, sm: 1 },
+        width: { xs: "100%", sm: "auto" },
+      }}
+    >
+      <Typography
+        variant="body2"
+        sx={{ display: { xs: "none", sm: "block" }, mr: 1 }}
+      >
+        {user.email}
+      </Typography>
       <Button href="/categorie" size="small">
         Categorie
       </Button>
@@ -34,7 +48,7 @@ async function UserBar() {
           Esci
         </Button>
       </form>
-    </>
+    </Box>
   );
 }
 
@@ -78,9 +92,22 @@ async function Movimenti({
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <Container sx={{ py: 4 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <Typography variant="h4" component="h1" sx={{ flexGrow: 1 }}>
+    <Container sx={{ py: { xs: 2, sm: 4 } }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: { xs: "flex-start", sm: "center" },
+          flexWrap: "wrap",
+          columnGap: 2,
+          rowGap: 1,
+          mb: 3,
+        }}
+      >
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
+        >
           Saldino
         </Typography>
         <Suspense fallback={null}>

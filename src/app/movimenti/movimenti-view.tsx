@@ -11,6 +11,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -62,42 +63,169 @@ export function MovimentiView({
         saldoInizialeCentesimi={saldoInizialeCentesimi}
         saldoMeseCentesimi={saldoMeseCentesimi}
       />
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-        <IconButton
-          component={Link}
-          href={prevHref}
-          aria-label="Mese precedente"
-        >
-          <ChevronLeft />
-        </IconButton>
-        <Typography
-          variant="h6"
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 1,
+          mb: 2,
+        }}
+      >
+        <Box
           sx={{
-            minWidth: 160,
-            textAlign: "center",
-            textTransform: "capitalize",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "flex-start" },
+            flex: { xs: "1 1 100%", sm: "0 0 auto" },
           }}
         >
-          {monthLabel}
-        </Typography>
-        <IconButton
-          component={Link}
-          href={nextHref}
-          aria-label="Mese successivo"
-        >
-          <ChevronRight />
-        </IconButton>
-        <Box sx={{ flexGrow: 1 }} />
+          <IconButton
+            component={Link}
+            href={prevHref}
+            aria-label="Mese precedente"
+          >
+            <ChevronLeft />
+          </IconButton>
+          <Typography
+            variant="h6"
+            sx={{
+              minWidth: { xs: 140, sm: 160 },
+              textAlign: "center",
+              textTransform: "capitalize",
+            }}
+          >
+            {monthLabel}
+          </Typography>
+          <IconButton
+            component={Link}
+            href={nextHref}
+            aria-label="Mese successivo"
+          >
+            <ChevronRight />
+          </IconButton>
+        </Box>
+        <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
         <Button
           variant="contained"
           startIcon={<AddIcon />}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
           onClick={() => setDialog({ open: true, movimento: null })}
         >
           Nuovo
         </Button>
       </Box>
 
-      <TableContainer component={Paper} variant="outlined">
+      <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1 }}>
+        {rows.length === 0 && (
+          <Paper variant="outlined" sx={{ p: 2, textAlign: "center" }}>
+            Nessun movimento in questo mese
+          </Paper>
+        )}
+        {rows.map((r) => (
+          <Paper key={r.id} variant="outlined" sx={{ p: 1.5 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: 1,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ fontWeight: 600, overflowWrap: "anywhere" }}
+                >
+                  {r.descrizione || "Senza descrizione"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {new Date(r.data + "T00:00:00").toLocaleDateString("it-IT")}
+                </Typography>
+              </Box>
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  color: r.tipo === "entrata" ? "success.main" : "error.main",
+                }}
+              >
+                {r.tipo === "entrata" ? "+" : "−"}
+                {formatEuro(r.importoCentesimi)}
+              </Typography>
+            </Box>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 0.75,
+                mt: 1,
+              }}
+            >
+              <Chip label={r.categoriaNome ?? "Senza categoria"} size="small" />
+              <Chip label={STRUMENTO_LABEL[r.strumento]} size="small" />
+              {!r.contabilizzato && (
+                <Chip label="In sospeso" size="small" color="warning" />
+              )}
+            </Box>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                mt: 0.5,
+              }}
+            >
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={r.contabilizzato}
+                    disabled={pending}
+                    onChange={(e) =>
+                      startTransition(() =>
+                        toggleContabilizzato(r.id, e.target.checked),
+                      )
+                    }
+                    slotProps={{ input: { "aria-label": "Contabilizzato" } }}
+                  />
+                }
+                label="Contabilizzato"
+                sx={{ mr: 0 }}
+              />
+              <Box>
+                <Tooltip title="Modifica">
+                  <IconButton
+                    aria-label="Modifica movimento"
+                    onClick={() => setDialog({ open: true, movimento: r })}
+                  >
+                    <EditIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Elimina">
+                  <IconButton
+                    aria-label="Elimina movimento"
+                    disabled={pending}
+                    onClick={() => {
+                      if (confirm("Eliminare questo movimento?"))
+                        startTransition(() => removeMovimento(r.id));
+                    }}
+                  >
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Box>
+          </Paper>
+        ))}
+      </Box>
+
+      <TableContainer
+        component={Paper}
+        variant="outlined"
+        sx={{ display: { xs: "none", md: "block" } }}
+      >
         <Table size="small">
           <TableHead>
             <TableRow>

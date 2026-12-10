@@ -157,9 +157,23 @@ function MovimentoForm({
           />
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Annulla</Button>
-        <Button type="submit" variant="contained" disabled={pending}>
+      <DialogActions
+        sx={{
+          flexDirection: { xs: "column-reverse", sm: "row" },
+          alignItems: { xs: "stretch", sm: "center" },
+          gap: 1,
+          "& > :not(style) ~ :not(style)": { ml: 0 },
+        }}
+      >
+        <Button onClick={onClose} sx={{ width: { xs: "100%", sm: "auto" } }}>
+          Annulla
+        </Button>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={pending}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
           Salva
         </Button>
       </DialogActions>

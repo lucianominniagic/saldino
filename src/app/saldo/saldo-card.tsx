@@ -33,7 +33,15 @@ export function SaldoCard({
           gap: 2,
         }}
       >
-        <Box sx={{ display: "flex", flexGrow: 1, flexWrap: "wrap", gap: 4 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexGrow: 1,
+            flexWrap: "wrap",
+            columnGap: { xs: 2, sm: 4 },
+            rowGap: 1,
+          }}
+        >
           <Box>
             <Typography variant="body2" color="text.secondary">
               Saldo bancario
@@ -79,6 +87,7 @@ export function SaldoCard({
           startIcon={<EditIcon />}
           onClick={() => setDialogOpen(true)}
           aria-label="Modifica saldo iniziale"
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
           Saldo iniziale
         </Button>

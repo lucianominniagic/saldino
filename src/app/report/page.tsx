@@ -35,7 +35,7 @@ async function ReportContent({
 
 export default function ReportPage({ searchParams }: PageProps<"/report">) {
   return (
-    <Container sx={{ py: 4 }}>
+    <Container sx={{ py: { xs: 2, sm: 4 } }}>
       <Suspense fallback={<Typography>Caricamento report...</Typography>}>
         <ReportContent searchParams={searchParams} />
       </Suspense>

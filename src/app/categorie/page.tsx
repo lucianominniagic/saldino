@@ -16,7 +16,7 @@ async function CategoryData() {
 
 export default function CategoriePage() {
   return (
-    <Container sx={{ py: 4 }}>
+    <Container sx={{ py: { xs: 2, sm: 4 } }}>
       <Link href="/" underline="hover" sx={{ display: "inline-block", mb: 2 }}>
         ← Movimenti
       </Link>

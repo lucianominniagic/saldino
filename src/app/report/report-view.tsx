@@ -44,10 +44,16 @@ export function ReportView({
           mb: 2,
         }}
       >
-        <Typography variant="h4" component="h1" sx={{ flexGrow: 1 }}>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
+        >
           Report mensile
         </Typography>
-        <Button href={movementsHref}>Movimenti</Button>
+        <Button href={movementsHref} sx={{ width: { xs: "100%", sm: "auto" } }}>
+          Movimenti
+        </Button>
       </Box>
 
       <Box
@@ -107,7 +113,7 @@ export function ReportView({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+          gridTemplateColumns: { xs: "1fr", xl: "repeat(2, minmax(0, 1fr))" },
           gap: 2,
         }}
       >
@@ -191,13 +197,53 @@ function ReportTable({
       <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
         {title}
       </Typography>
-      <TableContainer component={Paper} variant="outlined">
+      <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1 }}>
+        {rows.length === 0 ? (
+          <Paper variant="outlined" sx={{ p: 2, textAlign: "center" }}>
+            Nessun movimento nel mese
+          </Paper>
+        ) : (
+          rows.map((row) => (
+            <Paper key={row.id} variant="outlined" sx={{ p: 1.5 }}>
+              <Typography
+                sx={{ fontWeight: 600, mb: 1, overflowWrap: "anywhere" }}
+              >
+                {row.nome}
+              </Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  columnGap: 2,
+                  rowGap: 0.75,
+                }}
+              >
+                <ReportAmount label="Entrate" value={row.entrate} />
+                <ReportAmount label="Uscite" value={row.uscite} />
+                <ReportAmount
+                  label="Entrate sospese"
+                  value={row.entrateInSospeso}
+                />
+                <ReportAmount
+                  label="Uscite sospese"
+                  value={row.usciteInSospeso}
+                />
+              </Box>
+            </Paper>
+          ))
+        )}
+      </Box>
+      <TableContainer
+        component={Paper}
+        variant="outlined"
+        sx={{ display: { xs: "none", md: "block" } }}
+      >
         <Table size="small">
           <TableHead>
             <TableRow>
               <TableCell>{firstColumnLabel}</TableCell>
-              <TableCell align="right">Entrate contabilizzate</TableCell>
-              <TableCell align="right">Uscite contabilizzate</TableCell>
+              <TableCell align="right">Entrate</TableCell>
+              <TableCell align="right">Uscite</TableCell>
               <TableCell align="right">Entrate sospese</TableCell>
               <TableCell align="right">Uscite sospese</TableCell>
             </TableRow>
@@ -231,6 +277,22 @@ function ReportTable({
           </TableBody>
         </Table>
       </TableContainer>
+    </Box>
+  );
+}
+
+function ReportAmount({ label, value }: { label: string; value: number }) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography variant="caption" color="text.secondary">
+        {label}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ fontWeight: 500, whiteSpace: "nowrap" }}
+      >
+        {formatEuro(value)}
+      </Typography>
     </Box>
   );
 }

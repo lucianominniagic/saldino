@@ -53,20 +53,84 @@ export function CategorieView({ categorie }: { categorie: Categoria[] }) {
 
   return (
     <>
-      <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-        <Typography variant="h5" component="h2" sx={{ flexGrow: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 1,
+          mb: 2,
+        }}
+      >
+        <Typography
+          variant="h5"
+          component="h2"
+          sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
+        >
           Categorie
         </Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
           onClick={() => setEditing(null)}
         >
           Nuova categoria
         </Button>
       </Box>
 
-      <TableContainer component={Paper} variant="outlined">
+      <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1 }}>
+        {categorie.map((categoria) => (
+          <Paper
+            key={categoria.id}
+            variant="outlined"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+              p: 1.5,
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+                {categoria.nome}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {categoria.movimentiCount} movimenti associati
+              </Typography>
+            </Box>
+            <Box sx={{ flexShrink: 0 }}>
+              <Tooltip title="Rinomina">
+                <IconButton
+                  aria-label={`Rinomina ${categoria.nome}`}
+                  onClick={() => setEditing(categoria)}
+                >
+                  <EditIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Elimina">
+                <IconButton
+                  aria-label={`Elimina ${categoria.nome}`}
+                  disabled={categorie.length <= 1}
+                  onClick={() => {
+                    setDeleteError(undefined);
+                    setDeleting(categoria);
+                  }}
+                >
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Paper>
+        ))}
+      </Box>
+
+      <TableContainer
+        component={Paper}
+        variant="outlined"
+        sx={{ display: { xs: "none", md: "block" } }}
+      >
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -109,7 +173,11 @@ export function CategorieView({ categorie }: { categorie: Categoria[] }) {
       </TableContainer>
 
       <Box sx={{ mt: 2 }}>
-        <Button component={Link} href="/">
+        <Button
+          component={Link}
+          href="/"
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
           Torna ai movimenti
         </Button>
       </Box>
@@ -139,8 +207,19 @@ export function CategorieView({ categorie }: { categorie: Categoria[] }) {
               : "La categoria verrà rimossa definitivamente."}
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleting(null)} disabled={pending}>
+        <DialogActions
+          sx={{
+            flexDirection: { xs: "column-reverse", sm: "row" },
+            alignItems: { xs: "stretch", sm: "center" },
+            gap: 1,
+            "& > :not(style) ~ :not(style)": { ml: 0 },
+          }}
+        >
+          <Button
+            onClick={() => setDeleting(null)}
+            disabled={pending}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
+          >
             Annulla
           </Button>
           <Button
@@ -148,6 +227,7 @@ export function CategorieView({ categorie }: { categorie: Categoria[] }) {
             variant="contained"
             onClick={deleteSelected}
             disabled={pending}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
           >
             Elimina
           </Button>
@@ -215,9 +295,23 @@ function CategoriaForm({
           />
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Annulla</Button>
-        <Button type="submit" variant="contained" disabled={pending}>
+      <DialogActions
+        sx={{
+          flexDirection: { xs: "column-reverse", sm: "row" },
+          alignItems: { xs: "stretch", sm: "center" },
+          gap: 1,
+          "& > :not(style) ~ :not(style)": { ml: 0 },
+        }}
+      >
+        <Button onClick={onClose} sx={{ width: { xs: "100%", sm: "auto" } }}>
+          Annulla
+        </Button>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={pending}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
           Salva
         </Button>
       </DialogActions>
