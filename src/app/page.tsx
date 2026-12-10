@@ -8,6 +8,7 @@ import { listCategorie } from "@/db/categorie";
 import { listMovimenti } from "@/db/movimenti";
 import { getSaldoBancario } from "@/db/saldo";
 import { getCurrentUser, verifySession } from "@/lib/dal";
+import { riepilogaMovimenti } from "@/lib/report";
 import {
   currentMonth,
   formatMonthParam,
@@ -24,6 +25,9 @@ async function UserBar() {
       <Typography variant="body2">{user.email}</Typography>
       <Button href="/categorie" size="small">
         Categorie
+      </Button>
+      <Button href="/report" size="small">
+        Report
       </Button>
       <form action={logout}>
         <Button type="submit" size="small">
@@ -48,6 +52,7 @@ async function Movimenti({
     listCategorie(userId),
     getSaldoBancario(userId),
   ]);
+  const saldoMeseCentesimi = riepilogaMovimenti(rows).saldo;
 
   const now = currentMonth();
   const isCurrent = month.year === now.year && month.month === now.month;
@@ -62,6 +67,7 @@ async function Movimenti({
       categorie={categorie}
       saldoCentesimi={saldo.saldoCentesimi}
       saldoInizialeCentesimi={saldo.saldoInizialeCentesimi}
+      saldoMeseCentesimi={saldoMeseCentesimi}
       monthLabel={monthLabel(month)}
       prevHref={`/?m=${formatMonthParam(shiftMonth(month, -1))}`}
       nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}`}

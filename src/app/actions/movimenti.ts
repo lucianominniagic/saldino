@@ -53,6 +53,7 @@ export async function saveMovimento(
   }
 
   revalidatePath("/");
+  revalidatePath("/report");
   return { ok: true, ts: Date.now() };
 }
 
@@ -61,6 +62,7 @@ export async function removeMovimento(id: string) {
   if (!UUID_RE.test(id)) return;
   await deleteMovimento(userId, id);
   revalidatePath("/");
+  revalidatePath("/report");
 }
 
 export async function toggleContabilizzato(id: string, value: boolean) {
@@ -68,4 +70,5 @@ export async function toggleContabilizzato(id: string, value: boolean) {
   if (!UUID_RE.test(id)) return;
   await setContabilizzato(userId, id, value);
   revalidatePath("/");
+  revalidatePath("/report");
 }

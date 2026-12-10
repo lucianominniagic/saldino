@@ -36,6 +36,7 @@ type Props = {
   defaultDate: string;
   saldoCentesimi: number;
   saldoInizialeCentesimi: number;
+  saldoMeseCentesimi: number;
 };
 
 export function MovimentiView({
@@ -47,6 +48,7 @@ export function MovimentiView({
   defaultDate,
   saldoCentesimi,
   saldoInizialeCentesimi,
+  saldoMeseCentesimi,
 }: Props) {
   const [dialog, setDialog] = useState<
     { open: false } | { open: true; movimento: MovimentoRow | null }
@@ -58,6 +60,7 @@ export function MovimentiView({
       <SaldoCard
         saldoCentesimi={saldoCentesimi}
         saldoInizialeCentesimi={saldoInizialeCentesimi}
+        saldoMeseCentesimi={saldoMeseCentesimi}
       />
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
         <IconButton

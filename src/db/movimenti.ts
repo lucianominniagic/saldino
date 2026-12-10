@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categorie, movimenti } from "@/db/schema";
 import { monthRange, type Month } from "@/lib/month";
@@ -31,6 +31,37 @@ export async function listMovimenti(userId: string, month: Month) {
       ),
     )
     .orderBy(desc(movimenti.data), desc(movimenti.createdAt));
+}
+
+export async function listMovimentiReport(userId: string, month: Month) {
+  const { start, end } = monthRange(month);
+  return db
+    .select({
+      tipo: movimenti.tipo,
+      strumento: movimenti.strumento,
+      categoriaId: movimenti.categoriaId,
+      categoriaNome: categorie.nome,
+      contabilizzato: movimenti.contabilizzato,
+      importoCentesimi: sql<number>`sum(${movimenti.importoCentesimi})`.mapWith(
+        Number,
+      ),
+    })
+    .from(movimenti)
+    .leftJoin(categorie, eq(movimenti.categoriaId, categorie.id))
+    .where(
+      and(
+        eq(movimenti.userId, userId),
+        gte(movimenti.data, start),
+        lt(movimenti.data, end),
+      ),
+    )
+    .groupBy(
+      movimenti.tipo,
+      movimenti.strumento,
+      movimenti.categoriaId,
+      categorie.nome,
+      movimenti.contabilizzato,
+    );
 }
 
 export async function categoriaAppartieneA(
