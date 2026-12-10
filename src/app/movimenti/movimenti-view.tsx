@@ -29,6 +29,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import { aggiungiSpeseRicorrenti } from "@/app/actions/spese-ricorrenti";
 import { removeMovimento, toggleContabilizzato } from "@/app/actions/movimenti";
 import { formatEuro } from "@/lib/money";
 import { SaldoCard } from "@/app/saldo/saldo-card";
@@ -43,6 +44,7 @@ type Props = {
   nextHref: string;
   defaultDate: string;
   monthParam: string;
+  hasRecurringExpensesToAdd: boolean;
   page: number;
   totalPages: number;
   saldoCentesimi: number;
@@ -57,6 +59,7 @@ export function MovimentiView({
   nextHref,
   defaultDate,
   monthParam,
+  hasRecurringExpensesToAdd,
   page,
   totalPages,
   saldoCentesimi,
@@ -129,6 +132,20 @@ export function MovimentiView({
           </IconButton>
         </Box>
         <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+        {hasRecurringExpensesToAdd && (
+          <Button
+            variant="outlined"
+            disabled={pending}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
+            onClick={() =>
+              startTransition(async () => {
+                await aggiungiSpeseRicorrenti(monthParam);
+              })
+            }
+          >
+            Aggiungi spese ricorrenti
+          </Button>
+        )}
         <Button
           variant="contained"
           startIcon={<AddIcon />}
@@ -188,7 +205,17 @@ export function MovimentiView({
               }}
             >
               <Chip label={r.categoriaNome ?? "Senza categoria"} size="small" />
-              <Chip label={STRUMENTO_LABEL[r.strumento]} size="small" />
+              <Chip
+                label={STRUMENTO_LABEL[r.strumento]}
+                size="small"
+                sx={
+                  r.strumento === "amex"
+                    ? { bgcolor: "#006FCF", color: "#fff" }
+                    : r.strumento === "mastercard"
+                      ? { bgcolor: "#F79E1B", color: "#1a1a1a" }
+                      : undefined
+                }
+              />
               {!r.contabilizzato && (
                 <Chip label="In sospeso" size="small" color="warning" />
               )}

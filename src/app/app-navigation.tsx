@@ -13,7 +13,8 @@ import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 
-type AppSection = "movimenti" | "categorie" | "report" | "report-annuale";
+type AppSection =
+  "movimenti" | "categorie" | "spese-ricorrenti" | "report" | "report-annuale";
 type NavigationSection = AppSection | "profilo";
 type NavigationHrefs = Partial<Record<AppSection, string>>;
 
@@ -31,10 +32,11 @@ const LINKS: {
     icon: <HomeOutlinedIcon />,
   },
   {
-    section: "categorie",
-    label: "Categorie",
-    href: "/categorie",
-    icon: <CategoryOutlinedIcon />,
+    section: "spese-ricorrenti",
+    label: "Ricorrenti",
+    desktopLabel: "Spese ricorrenti",
+    href: "/spese-ricorrenti",
+    icon: <CalendarMonthOutlinedIcon />,
   },
   {
     section: "report",
@@ -49,6 +51,12 @@ const LINKS: {
     desktopLabel: "Report annuale",
     href: "/report/annuale",
     icon: <CalendarMonthOutlinedIcon />,
+  },
+  {
+    section: "categorie",
+    label: "Categorie",
+    href: "/categorie",
+    icon: <CategoryOutlinedIcon />,
   },
 ];
 

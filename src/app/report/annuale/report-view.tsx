@@ -308,7 +308,7 @@ function MonthAmount({
   signed?: boolean;
 }) {
   return (
-    <Box sx={{ minWidth: 0 }}>
+    <Box sx={{ minWidth: 0, display: "grid", gap: 0.25 }}>
       <Typography variant="caption" color="text.secondary">
         {label}
       </Typography>

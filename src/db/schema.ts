@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -10,6 +11,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const tipoMovimento = pgEnum("tipo_movimento", ["entrata", "uscita"]);
 export const strumentoPagamento = pgEnum("strumento_pagamento", [
@@ -45,6 +47,35 @@ export const categorie = pgTable(
   ],
 );
 
+export const speseRicorrenti = pgTable(
+  "spese_ricorrenti",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    categoriaId: uuid("categoria_id").references(() => categorie.id, {
+      onDelete: "set null",
+    }),
+    strumento: strumentoPagamento("strumento").notNull(),
+    importoCentesimi: integer("importo_centesimi").notNull(),
+    giornoMese: integer("giorno_mese").notNull(),
+    descrizione: text("descrizione").notNull(),
+    attiva: boolean("attiva").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("spese_ricorrenti_user_idx").on(t.userId),
+    check("spese_ricorrenti_importo_positive", sql`${t.importoCentesimi} > 0`),
+    check(
+      "spese_ricorrenti_giorno_range",
+      sql`${t.giornoMese} BETWEEN 1 AND 31`,
+    ),
+  ],
+);
+
 export const movimenti = pgTable(
   "movimenti",
   {
@@ -62,9 +93,20 @@ export const movimenti = pgTable(
     data: date("data", { mode: "string" }).notNull(),
     descrizione: text("descrizione").notNull().default(""),
     contabilizzato: boolean("contabilizzato").notNull().default(true),
+    spesaRicorrenteId: uuid("spesa_ricorrente_id").references(
+      () => speseRicorrenti.id,
+      { onDelete: "set null" },
+    ),
+    periodoRicorrenza: date("periodo_ricorrenza", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (t) => [index("movimenti_user_data_idx").on(t.userId, t.data)],
+  (t) => [
+    index("movimenti_user_data_idx").on(t.userId, t.data),
+    unique("movimenti_spesa_ricorrente_periodo_uq").on(
+      t.spesaRicorrenteId,
+      t.periodoRicorrenza,
+    ),
+  ],
 );

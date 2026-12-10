@@ -1,0 +1,1 @@
+ALTER TABLE "movimenti" DROP CONSTRAINT "movimenti_spesa_ricorrente_periodo_pair";

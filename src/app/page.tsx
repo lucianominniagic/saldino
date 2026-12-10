@@ -3,6 +3,7 @@ import Container from "@mui/material/Container";
 import { AppNavigation } from "@/app/app-navigation";
 import { listCategorie } from "@/db/categorie";
 import { countMovimentiNelMese, listMovimenti } from "@/db/movimenti";
+import { hasSpeseRicorrentiDaAggiungere } from "@/db/spese-ricorrenti";
 import { getSaldoBancario, getSaldoMovimentiMese } from "@/db/saldo";
 import { verifySession } from "@/lib/dal";
 import {
@@ -26,11 +27,18 @@ async function Movimenti({
   const { m, p } = await searchParams;
   const month = parseMonth(typeof m === "string" ? m : undefined);
 
-  const [totalCount, categorie, saldo, saldoMeseCentesimi] = await Promise.all([
+  const [
+    totalCount,
+    categorie,
+    saldo,
+    saldoMeseCentesimi,
+    hasRecurringExpensesToAdd,
+  ] = await Promise.all([
     countMovimentiNelMese(userId, month),
     listCategorie(userId),
     getSaldoBancario(userId),
     getSaldoMovimentiMese(userId, month),
+    hasSpeseRicorrentiDaAggiungere(userId, month),
   ]);
   const { page, totalPages } = resolvePagination(
     typeof p === "string" ? p : undefined,
@@ -62,6 +70,7 @@ async function Movimenti({
       nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}`}
       defaultDate={defaultDate}
       monthParam={formatMonthParam(month)}
+      hasRecurringExpensesToAdd={hasRecurringExpensesToAdd}
       page={page}
       totalPages={totalPages}
     />
