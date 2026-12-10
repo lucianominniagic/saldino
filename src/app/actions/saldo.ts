@@ -25,5 +25,7 @@ export async function saveSaldoIniziale(
   if (!updated) return { error: "Utente non trovato" };
 
   revalidatePath("/");
+  revalidatePath("/report/annuale");
+  revalidatePath("/profilo");
   return { ok: true, ts: Date.now() };
 }

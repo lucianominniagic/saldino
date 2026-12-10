@@ -1,7 +1,8 @@
 import "server-only";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { movimenti, users } from "@/db/schema";
+import { monthRange, type Month } from "@/lib/month";
 
 export async function getSaldoBancario(userId: string) {
   const [row] = await db
@@ -48,6 +49,28 @@ export async function getSaldoBancarioPrimaDi(
 
   if (!row) throw new Error("Utente non trovato durante il calcolo del saldo");
   return row.saldoInizialeCentesimi + Number(row.variazioneCentesimi);
+}
+
+export async function getSaldoMovimentiMese(userId: string, month: Month) {
+  const { start, end } = monthRange(month);
+  const [row] = await db
+    .select({
+      saldoCentesimi:
+        sql<number>`coalesce(sum(case when ${movimenti.tipo} = 'entrata' then ${movimenti.importoCentesimi} else -${movimenti.importoCentesimi} end), 0)`.mapWith(
+          Number,
+        ),
+    })
+    .from(movimenti)
+    .where(
+      and(
+        eq(movimenti.userId, userId),
+        eq(movimenti.contabilizzato, true),
+        gte(movimenti.data, start),
+        lt(movimenti.data, end),
+      ),
+    );
+
+  return row?.saldoCentesimi ?? 0;
 }
 
 export async function setSaldoIniziale(

@@ -11,8 +11,15 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
+import Pagination from "@mui/material/Pagination";
+import PaginationItem from "@mui/material/PaginationItem";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -35,8 +42,10 @@ type Props = {
   prevHref: string;
   nextHref: string;
   defaultDate: string;
+  monthParam: string;
+  page: number;
+  totalPages: number;
   saldoCentesimi: number;
-  saldoInizialeCentesimi: number;
   saldoMeseCentesimi: number;
 };
 
@@ -47,20 +56,34 @@ export function MovimentiView({
   prevHref,
   nextHref,
   defaultDate,
+  monthParam,
+  page,
+  totalPages,
   saldoCentesimi,
-  saldoInizialeCentesimi,
   saldoMeseCentesimi,
 }: Props) {
   const [dialog, setDialog] = useState<
     { open: false } | { open: true; movimento: MovimentoRow | null }
   >({ open: false });
+  const [deleting, setDeleting] = useState<MovimentoRow | null>(null);
   const [pending, startTransition] = useTransition();
+
+  function deleteSelected() {
+    if (!deleting) return;
+    startTransition(async () => {
+      await removeMovimento(deleting.id);
+      setDeleting(null);
+    });
+  }
+
+  function pageHref(targetPage: number) {
+    return `/?m=${monthParam}${targetPage === 1 ? "" : `&p=${targetPage}`}`;
+  }
 
   return (
     <>
       <SaldoCard
         saldoCentesimi={saldoCentesimi}
-        saldoInizialeCentesimi={saldoInizialeCentesimi}
         saldoMeseCentesimi={saldoMeseCentesimi}
       />
       <Box
@@ -207,10 +230,7 @@ export function MovimentiView({
                   <IconButton
                     aria-label="Elimina movimento"
                     disabled={pending}
-                    onClick={() => {
-                      if (confirm("Eliminare questo movimento?"))
-                        startTransition(() => removeMovimento(r.id));
-                    }}
+                    onClick={() => setDeleting(r)}
                   >
                     <DeleteIcon fontSize="small" />
                   </IconButton>
@@ -299,10 +319,7 @@ export function MovimentiView({
                     <IconButton
                       size="small"
                       disabled={pending}
-                      onClick={() => {
-                        if (confirm("Eliminare questo movimento?"))
-                          startTransition(() => removeMovimento(r.id));
-                      }}
+                      onClick={() => setDeleting(r)}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
@@ -314,6 +331,32 @@ export function MovimentiView({
         </Table>
       </TableContainer>
 
+      {totalPages > 1 && (
+        <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+          <Pagination
+            aria-label="Pagine dei movimenti"
+            count={totalPages}
+            page={page}
+            renderItem={(item) => {
+              if (
+                item.type === "start-ellipsis" ||
+                item.type === "end-ellipsis"
+              ) {
+                return <PaginationItem {...item} />;
+              }
+
+              return (
+                <PaginationItem
+                  {...item}
+                  component={Link}
+                  href={pageHref(item.page ?? page)}
+                />
+              );
+            }}
+          />
+        </Box>
+      )}
+
       <MovimentoDialog
         open={dialog.open}
         movimento={dialog.open ? dialog.movimento : null}
@@ -321,6 +364,46 @@ export function MovimentiView({
         defaultDate={defaultDate}
         onClose={() => setDialog({ open: false })}
       />
+      <Dialog
+        open={deleting !== null}
+        onClose={() => {
+          if (!pending) setDeleting(null);
+        }}
+      >
+        <DialogTitle>Eliminare il movimento?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Vuoi eliminare definitivamente &ldquo;
+            {deleting?.descrizione || "Senza descrizione"}&rdquo;? Questa
+            operazione non può essere annullata.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions
+          sx={{
+            flexDirection: { xs: "column-reverse", sm: "row" },
+            alignItems: { xs: "stretch", sm: "center" },
+            gap: 1,
+            "& > :not(style) ~ :not(style)": { ml: 0 },
+          }}
+        >
+          <Button
+            onClick={() => setDeleting(null)}
+            disabled={pending}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
+          >
+            Annulla
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={deleteSelected}
+            disabled={pending}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
+          >
+            Elimina
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

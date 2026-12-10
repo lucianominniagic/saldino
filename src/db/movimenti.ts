@@ -7,7 +7,12 @@ import type { MovimentoInput } from "@/lib/movimenti-validation";
 
 // Ogni dato è sempre filtrato per userId: un utente non vede mai dati altrui.
 
-export async function listMovimenti(userId: string, month: Month) {
+export async function listMovimenti(
+  userId: string,
+  month: Month,
+  limit: number,
+  offset: number,
+) {
   const { start, end } = monthRange(month);
   return db
     .select({
@@ -30,7 +35,31 @@ export async function listMovimenti(userId: string, month: Month) {
         lt(movimenti.data, end),
       ),
     )
-    .orderBy(desc(movimenti.data), desc(movimenti.createdAt));
+    .orderBy(
+      desc(movimenti.data),
+      desc(movimenti.createdAt),
+      desc(movimenti.id),
+    )
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function countMovimentiNelMese(userId: string, month: Month) {
+  const { start, end } = monthRange(month);
+  const [row] = await db
+    .select({
+      count: sql<number>`count(*)`.mapWith(Number),
+    })
+    .from(movimenti)
+    .where(
+      and(
+        eq(movimenti.userId, userId),
+        gte(movimenti.data, start),
+        lt(movimenti.data, end),
+      ),
+    );
+
+  return row?.count ?? 0;
 }
 
 export async function listMovimentiReport(userId: string, month: Month) {

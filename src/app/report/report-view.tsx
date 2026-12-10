@@ -12,17 +12,15 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { AppNavigation } from "@/app/app-navigation";
 import { formatEuro } from "@/lib/money";
+import { monthlyReportToCsv } from "@/lib/report-csv";
 import type { RiepilogoGruppo, RiepilogoMensile } from "@/lib/report";
-
-const STRUMENTO_LABEL = {
-  bancaria: "Bancaria",
-  amex: "Carta Amex",
-  mastercard: "Carta Mastercard",
-} as const;
+import { strumentoLabel } from "@/lib/strumento-label";
+import { CsvDownloadButton } from "./csv-download-button";
 
 export function ReportView({
   report,
   monthLabel,
+  monthKey,
   prevHref,
   nextHref,
   movementsHref,
@@ -30,6 +28,7 @@ export function ReportView({
 }: {
   report: RiepilogoMensile;
   monthLabel: string;
+  monthKey: string;
   prevHref: string;
   nextHref: string;
   movementsHref: string;
@@ -37,6 +36,10 @@ export function ReportView({
 }) {
   return (
     <Box>
+      <AppNavigation
+        current="report"
+        hrefs={{ movimenti: movementsHref, "report-annuale": annualReportHref }}
+      />
       <Box
         sx={{
           display: "flex",
@@ -47,18 +50,17 @@ export function ReportView({
         }}
       >
         <Typography
-          variant="h4"
+          variant="h5"
           component="h1"
           sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
         >
           Report mensile
         </Typography>
+        <CsvDownloadButton
+          filename={`report-mensile-${monthKey}.csv`}
+          content={monthlyReportToCsv(report, monthLabel)}
+        />
       </Box>
-      <AppNavigation
-        current="report"
-        hrefs={{ movimenti: movementsHref, "report-annuale": annualReportHref }}
-      />
-
       <Box
         sx={{
           display: "flex",
@@ -136,19 +138,6 @@ export function ReportView({
       </Box>
     </Box>
   );
-}
-
-function strumentoLabel(id: string): string {
-  switch (id) {
-    case "bancaria":
-      return STRUMENTO_LABEL.bancaria;
-    case "amex":
-      return STRUMENTO_LABEL.amex;
-    case "mastercard":
-      return STRUMENTO_LABEL.mastercard;
-    default:
-      return id;
-  }
 }
 
 function SummaryCard({

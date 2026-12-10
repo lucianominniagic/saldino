@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateCredentials } from "./auth-validation";
+import { validateCredentials, validatePasswordChange } from "./auth-validation";
 
 describe("validateCredentials", () => {
   it("normalizza l'email", () => {
@@ -9,6 +9,36 @@ describe("validateCredentials", () => {
     expect(r).toEqual({
       ok: true,
       value: { email: "foo@bar.it", password: "password1" },
+    });
+  });
+
+  describe("validatePasswordChange", () => {
+    it("requires a correct confirmation and a new password of sufficient length", () => {
+      const result = validatePasswordChange(
+        "old-password",
+        "short",
+        "different",
+      );
+
+      expect(result).toEqual({
+        ok: false,
+        errors: {
+          newPassword: "Almeno 8 caratteri",
+          confirmPassword: "Le password non coincidono",
+        },
+      });
+    });
+
+    it("accepts the current password and matching new password fields", () => {
+      expect(
+        validatePasswordChange("old-password", "new-password", "new-password"),
+      ).toEqual({
+        ok: true,
+        value: {
+          currentPassword: "old-password",
+          newPassword: "new-password",
+        },
+      });
     });
   });
 

@@ -28,6 +28,7 @@ async function ReportContent({
     <ReportView
       report={riepilogaMovimenti(rows)}
       monthLabel={monthLabel(month)}
+      monthKey={formatMonthParam(month)}
       prevHref={`/report?m=${formatMonthParam(shiftMonth(month, -1))}`}
       nextHref={`/report?m=${formatMonthParam(shiftMonth(month, 1))}`}
       movementsHref={`/?m=${formatMonthParam(month)}`}

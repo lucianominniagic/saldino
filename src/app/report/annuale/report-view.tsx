@@ -13,6 +13,8 @@ import Typography from "@mui/material/Typography";
 import { AppNavigation } from "@/app/app-navigation";
 import { formatEuro } from "@/lib/money";
 import type { AnnualReport } from "@/lib/annual-report";
+import { annualReportToCsv } from "@/lib/report-csv";
+import { CsvDownloadButton } from "../csv-download-button";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat("it-IT", { month: "long" }).format(
@@ -37,6 +39,10 @@ export function AnnualReportView({
 }) {
   return (
     <Box>
+      <AppNavigation
+        current="report-annuale"
+        hrefs={{ movimenti: movementsHref, report: monthlyReportHref }}
+      />
       <Box
         sx={{
           display: "flex",
@@ -47,18 +53,17 @@ export function AnnualReportView({
         }}
       >
         <Typography
-          variant="h4"
+          variant="h5"
           component="h1"
           sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
         >
           Report annuale
         </Typography>
+        <CsvDownloadButton
+          filename={`report-annuale-${year}.csv`}
+          content={annualReportToCsv(year, report)}
+        />
       </Box>
-      <AppNavigation
-        current="report-annuale"
-        hrefs={{ movimenti: movementsHref, report: monthlyReportHref }}
-      />
-
       <Box
         sx={{
           display: "flex",
