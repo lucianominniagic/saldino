@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { isRegistrationAllowed } from "@/lib/registration";
 import {
   validateCredentials,
   validatePasswordChange,
@@ -35,7 +36,7 @@ export async function register(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  if (process.env.ALLOW_REGISTRATION === "false")
+  if (!isRegistrationAllowed())
     return { errors: { form: "Registrazioni disabilitate" } };
 
   const v = validateCredentials(

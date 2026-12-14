@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { logout, register, uniqueEmail } from "./helpers";
 
+test("registration link is hidden when registration is disabled", async ({
+  page,
+}) => {
+  await page.goto("/login");
+
+  await expect(page.getByRole("link", { name: "Registrati" })).toHaveCount(0);
+});
+
+test("registration page is unavailable when registration is disabled", async ({
+  page,
+}) => {
+  await page.goto("/register");
+
+  await expect(page).toHaveURL("/login");
+});
+
 test("a user can register, log out, and log in", async ({ page }) => {
   const email = uniqueEmail();
   const password = "e2e-initial-password";

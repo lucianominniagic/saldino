@@ -1,7 +1,11 @@
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-config({ path: ".env.local" });
+const drizzleEnvFile = process.env.DRIZZLE_ENV_FILE;
+config({
+  path: drizzleEnvFile ?? ".env.local",
+  override: Boolean(drizzleEnvFile),
+});
 
 export default defineConfig({
   dialect: "postgresql",

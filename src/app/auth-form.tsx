@@ -10,7 +10,13 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { login, register, type AuthState } from "@/app/actions/auth";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  registrationAllowed = true,
+}: {
+  mode: "login" | "register";
+  registrationAllowed?: boolean;
+}) {
   const isLogin = mode === "login";
   const [state, action, pending] = useActionState<AuthState, FormData>(
     isLogin ? login : register,
@@ -60,17 +66,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         >
           {isLogin ? "Accedi" : "Crea account"}
         </Button>
-        <Typography variant="body2" sx={{ mt: 2 }}>
-          {isLogin ? (
-            <>
-              Non hai un account? <Link href="/register">Registrati</Link>
-            </>
-          ) : (
-            <>
-              Hai già un account? <Link href="/login">Accedi</Link>
-            </>
-          )}
-        </Typography>
+        {(!isLogin || registrationAllowed) && (
+          <Typography variant="body2" sx={{ mt: 2 }}>
+            {isLogin ? (
+              <>
+                Non hai un account? <Link href="/register">Registrati</Link>
+              </>
+            ) : (
+              <>
+                Hai già un account? <Link href="/login">Accedi</Link>
+              </>
+            )}
+          </Typography>
+        )}
       </Box>
     </Container>
   );

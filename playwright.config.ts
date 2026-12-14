@@ -36,7 +36,7 @@ export default defineConfig({
       DATABASE_URL: databaseUrl,
       SESSION_SECRET:
         process.env.SESSION_SECRET_E2E ?? "e2e-only-secret-not-for-production",
-      ALLOW_REGISTRATION: "true",
+      ALLOW_REGISTRATION: process.env.ALLOW_REGISTRATION ?? "true",
       NEXT_DIST_DIR: ".next-e2e",
       NODE_ENV: "development",
     },
