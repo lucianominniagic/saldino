@@ -34,6 +34,7 @@ import { removeMovimento, toggleContabilizzato } from "@/app/actions/movimenti";
 import { formatEuro } from "@/lib/money";
 import { SaldoCard } from "@/app/saldo/saldo-card";
 import { MovimentoDialog, STRUMENTO_LABEL } from "./movimento-dialog";
+import type { Strumento } from "@/lib/movimenti-validation";
 import type { MovimentoRow } from "./types";
 
 type Props = {
@@ -44,6 +45,7 @@ type Props = {
   nextHref: string;
   defaultDate: string;
   monthParam: string;
+  strumento: Strumento | null;
   hasRecurringExpensesToAdd: boolean;
   page: number;
   totalPages: number;
@@ -59,6 +61,7 @@ export function MovimentiView({
   nextHref,
   defaultDate,
   monthParam,
+  strumento,
   hasRecurringExpensesToAdd,
   page,
   totalPages,
@@ -80,7 +83,12 @@ export function MovimentiView({
   }
 
   function pageHref(targetPage: number) {
-    return `/?m=${monthParam}${targetPage === 1 ? "" : `&p=${targetPage}`}`;
+    const strumentoParam = strumento ? `&strumento=${strumento}` : "";
+    return `/?m=${monthParam}${strumentoParam}${targetPage === 1 ? "" : `&p=${targetPage}`}`;
+  }
+
+  function strumentoHref(targetStrumento: Strumento | null) {
+    return `/?m=${monthParam}${targetStrumento ? `&strumento=${targetStrumento}` : ""}`;
   }
 
   return (
@@ -153,6 +161,58 @@ export function MovimentiView({
           onClick={() => setDialog({ open: true, movimento: null })}
         >
           Nuovo
+        </Button>
+      </Box>
+
+      <Box
+        role="group"
+        aria-label="Filtra movimenti per strumento"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 1,
+          mb: 2,
+        }}
+      >
+        <Typography variant="body2" color="text.secondary">
+          Strumento
+        </Typography>
+        <Button
+          component={Link}
+          href={strumentoHref(null)}
+          size="small"
+          variant={strumento === null ? "contained" : "outlined"}
+          aria-pressed={strumento === null}
+        >
+          Tutte
+        </Button>
+        <Button
+          component={Link}
+          href={strumentoHref("bancaria")}
+          size="small"
+          variant={strumento === "bancaria" ? "contained" : "outlined"}
+          aria-pressed={strumento === "bancaria"}
+        >
+          {STRUMENTO_LABEL.bancaria}
+        </Button>
+        <Button
+          component={Link}
+          href={strumentoHref("amex")}
+          size="small"
+          variant={strumento === "amex" ? "contained" : "outlined"}
+          aria-pressed={strumento === "amex"}
+        >
+          {STRUMENTO_LABEL.amex}
+        </Button>
+        <Button
+          component={Link}
+          href={strumentoHref("mastercard")}
+          size="small"
+          variant={strumento === "mastercard" ? "contained" : "outlined"}
+          aria-pressed={strumento === "mastercard"}
+        >
+          {STRUMENTO_LABEL.mastercard}
         </Button>
       </Box>
 

@@ -3,7 +3,7 @@ import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categorie, movimenti } from "@/db/schema";
 import { monthRange, type Month } from "@/lib/month";
-import type { MovimentoInput } from "@/lib/movimenti-validation";
+import type { MovimentoInput, Strumento } from "@/lib/movimenti-validation";
 
 // Ogni dato è sempre filtrato per userId: un utente non vede mai dati altrui.
 
@@ -12,6 +12,7 @@ export async function listMovimenti(
   month: Month,
   limit: number,
   offset: number,
+  strumento?: Strumento,
 ) {
   const { start, end } = monthRange(month);
   return db
@@ -33,6 +34,7 @@ export async function listMovimenti(
         eq(movimenti.userId, userId),
         gte(movimenti.data, start),
         lt(movimenti.data, end),
+        strumento ? eq(movimenti.strumento, strumento) : undefined,
       ),
     )
     .orderBy(
@@ -44,7 +46,11 @@ export async function listMovimenti(
     .offset(offset);
 }
 
-export async function countMovimentiNelMese(userId: string, month: Month) {
+export async function countMovimentiNelMese(
+  userId: string,
+  month: Month,
+  strumento?: Strumento,
+) {
   const { start, end } = monthRange(month);
   const [row] = await db
     .select({
@@ -56,6 +62,7 @@ export async function countMovimentiNelMese(userId: string, month: Month) {
         eq(movimenti.userId, userId),
         gte(movimenti.data, start),
         lt(movimenti.data, end),
+        strumento ? eq(movimenti.strumento, strumento) : undefined,
       ),
     );
 

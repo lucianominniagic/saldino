@@ -6,6 +6,7 @@ import { countMovimentiNelMese, listMovimenti } from "@/db/movimenti";
 import { hasSpeseRicorrentiDaAggiungere } from "@/db/spese-ricorrenti";
 import { getSaldoBancario, getSaldoMovimentiMese } from "@/db/saldo";
 import { verifySession } from "@/lib/dal";
+import { STRUMENTI } from "@/lib/movimenti-validation";
 import {
   currentMonth,
   formatMonthParam,
@@ -24,7 +25,11 @@ async function Movimenti({
   searchParams: PageProps<"/">["searchParams"];
 }) {
   const { userId } = await verifySession();
-  const { m, p } = await searchParams;
+  const { m, p, strumento: strumentoParam } = await searchParams;
+  const strumento =
+    typeof strumentoParam === "string"
+      ? (STRUMENTI.find((candidate) => candidate === strumentoParam) ?? null)
+      : null;
   const month = parseMonth(typeof m === "string" ? m : undefined);
 
   const [
@@ -34,7 +39,7 @@ async function Movimenti({
     saldoMeseCentesimi,
     hasRecurringExpensesToAdd,
   ] = await Promise.all([
-    countMovimentiNelMese(userId, month),
+    countMovimentiNelMese(userId, month, strumento ?? undefined),
     listCategorie(userId),
     getSaldoBancario(userId),
     getSaldoMovimentiMese(userId, month),
@@ -50,6 +55,7 @@ async function Movimenti({
     month,
     MOVIMENTI_PER_PAGINA,
     (page - 1) * MOVIMENTI_PER_PAGINA,
+    strumento ?? undefined,
   );
 
   const now = currentMonth();
@@ -66,10 +72,11 @@ async function Movimenti({
       saldoCentesimi={saldo.saldoCentesimi}
       saldoMeseCentesimi={saldoMeseCentesimi}
       monthLabel={monthLabel(month)}
-      prevHref={`/?m=${formatMonthParam(shiftMonth(month, -1))}`}
-      nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}`}
+      prevHref={`/?m=${formatMonthParam(shiftMonth(month, -1))}${strumento ? `&strumento=${strumento}` : ""}`}
+      nextHref={`/?m=${formatMonthParam(shiftMonth(month, 1))}${strumento ? `&strumento=${strumento}` : ""}`}
       defaultDate={defaultDate}
       monthParam={formatMonthParam(month)}
+      strumento={strumento}
       hasRecurringExpensesToAdd={hasRecurringExpensesToAdd}
       page={page}
       totalPages={totalPages}

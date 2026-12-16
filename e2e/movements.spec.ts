@@ -13,19 +13,51 @@ test("user can create, edit, account, delete, and paginate movements", async ({
       amount: "10,00",
     });
   }
+  await createMovement(page, {
+    description: "e2e-amex",
+    amount: "25,00",
+    strumento: "amex",
+  });
+  await createMovement(page, {
+    description: "e2e-mastercard",
+    amount: "30,00",
+    strumento: "mastercard",
+  });
 
   const movementRows = page
     .getByRole("row")
     .filter({ hasText: /e2e-movement-\d{2}/ });
-  await expect(movementRows).toHaveCount(10);
+  const listedRows = page
+    .getByRole("row")
+    .filter({ hasText: /e2e-(movement-\d{2}|amex|mastercard)/ });
+  await expect(listedRows).toHaveCount(10);
+  await expect(movementRows).toHaveCount(8);
 
   const pagination = page.getByRole("navigation", {
     name: "Pagine dei movimenti",
   });
   await pagination.getByRole("link", { name: "2" }).click();
-  await expect(movementRows).toHaveCount(1);
-  await pagination.getByRole("link", { name: "1" }).click();
+  await expect(listedRows).toHaveCount(3);
+  await expect(movementRows).toHaveCount(3);
+
+  await page.getByRole("link", { name: "Carta Amex" }).click();
+  await expect(listedRows).toHaveCount(1);
+  await expect(listedRows.first()).toContainText("e2e-amex");
+
+  await page.getByRole("link", { name: "Carta Mastercard" }).click();
+  await expect(listedRows).toHaveCount(1);
+  await expect(listedRows.first()).toContainText("e2e-mastercard");
+
+  await page.getByRole("link", { name: "Bancaria" }).click();
+  await expect(listedRows).toHaveCount(10);
   await expect(movementRows).toHaveCount(10);
+  await expect(
+    listedRows.filter({ hasText: /e2e-amex|e2e-mastercard/ }),
+  ).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Tutte" }).click();
+  await expect(listedRows).toHaveCount(10);
+  await expect(movementRows).toHaveCount(8);
 
   const row = movementRows.first();
   await row.getByRole("button", { name: "Modifica movimento" }).click();

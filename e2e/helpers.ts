@@ -34,11 +34,13 @@ export async function createMovement(
     description,
     amount,
     type = "uscita",
+    strumento = "bancaria",
     accounted = true,
   }: {
     description: string;
     amount: string;
     type?: "entrata" | "uscita";
+    strumento?: "bancaria" | "amex" | "mastercard";
     accounted?: boolean;
   },
 ) {
@@ -50,6 +52,12 @@ export async function createMovement(
   if (type !== "uscita") {
     await dialog.getByLabel("Tipo").click();
     await page.getByRole("option", { name: "Entrata" }).click();
+  }
+  if (strumento !== "bancaria") {
+    const strumentoLabel =
+      strumento === "amex" ? "Carta Amex" : "Carta Mastercard";
+    await dialog.getByLabel("Strumento").click();
+    await page.getByRole("option", { name: strumentoLabel }).click();
   }
   if (!accounted) {
     await dialog.getByRole("switch", { name: "Contabilizzato" }).click();
