@@ -2,11 +2,15 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import AccountBalance from "@mui/icons-material/AccountBalance";
 import AddIcon from "@mui/icons-material/Add";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
+import CreditCard from "@mui/icons-material/CreditCard";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import FilterList from "@mui/icons-material/FilterList";
+import Payments from "@mui/icons-material/Payments";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -178,42 +182,80 @@ export function MovimentiView({
         <Typography variant="body2" color="text.secondary">
           Strumento
         </Typography>
-        <Button
-          component={Link}
-          href={strumentoHref(null)}
-          size="small"
-          variant={strumento === null ? "contained" : "outlined"}
-          aria-pressed={strumento === null}
-        >
-          Tutte
-        </Button>
-        <Button
-          component={Link}
-          href={strumentoHref("bancaria")}
-          size="small"
-          variant={strumento === "bancaria" ? "contained" : "outlined"}
-          aria-pressed={strumento === "bancaria"}
-        >
-          {STRUMENTO_LABEL.bancaria}
-        </Button>
-        <Button
-          component={Link}
-          href={strumentoHref("amex")}
-          size="small"
-          variant={strumento === "amex" ? "contained" : "outlined"}
-          aria-pressed={strumento === "amex"}
-        >
-          {STRUMENTO_LABEL.amex}
-        </Button>
-        <Button
-          component={Link}
-          href={strumentoHref("mastercard")}
-          size="small"
-          variant={strumento === "mastercard" ? "contained" : "outlined"}
-          aria-pressed={strumento === "mastercard"}
-        >
-          {STRUMENTO_LABEL.mastercard}
-        </Button>
+        <Tooltip title="Tutte">
+          <IconButton
+            component={Link}
+            href={strumentoHref(null)}
+            aria-label="Tutte"
+            aria-current={strumento === null ? "page" : undefined}
+            size="small"
+            sx={{
+              border: 1,
+              borderColor: strumento === null ? "primary.main" : "divider",
+              color: strumento === null ? "primary.main" : "text.secondary",
+              borderRadius: 1,
+            }}
+          >
+            <FilterList fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Hello bank">
+          <IconButton
+            component={Link}
+            href={strumentoHref("bancaria")}
+            aria-label="Hello bank"
+            aria-current={strumento === "bancaria" ? "page" : undefined}
+            size="small"
+            sx={{
+              border: 1,
+              borderColor:
+                strumento === "bancaria" ? "success.main" : "divider",
+              color: "success.main",
+              bgcolor:
+                strumento === "bancaria" ? "action.selected" : "transparent",
+              borderRadius: 1,
+            }}
+          >
+            <AccountBalance fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Amex">
+          <IconButton
+            component={Link}
+            href={strumentoHref("amex")}
+            aria-label="Amex"
+            aria-current={strumento === "amex" ? "page" : undefined}
+            size="small"
+            sx={{
+              border: 1,
+              borderColor: strumento === "amex" ? "#006FCF" : "divider",
+              color: "#006FCF",
+              bgcolor: strumento === "amex" ? "action.selected" : "transparent",
+              borderRadius: 1,
+            }}
+          >
+            <CreditCard fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Mastercard">
+          <IconButton
+            component={Link}
+            href={strumentoHref("mastercard")}
+            aria-label="Mastercard"
+            aria-current={strumento === "mastercard" ? "page" : undefined}
+            size="small"
+            sx={{
+              border: 1,
+              borderColor: strumento === "mastercard" ? "#EB001B" : "divider",
+              color: "#EB001B",
+              bgcolor:
+                strumento === "mastercard" ? "action.selected" : "transparent",
+              borderRadius: 1,
+            }}
+          >
+            <Payments fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
 
       <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1 }}>

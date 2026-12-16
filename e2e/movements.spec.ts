@@ -40,15 +40,15 @@ test("user can create, edit, account, delete, and paginate movements", async ({
   await expect(listedRows).toHaveCount(3);
   await expect(movementRows).toHaveCount(3);
 
-  await page.getByRole("link", { name: "Carta Amex" }).click();
+  await page.getByRole("link", { name: "Amex" }).click();
   await expect(listedRows).toHaveCount(1);
   await expect(listedRows.first()).toContainText("e2e-amex");
 
-  await page.getByRole("link", { name: "Carta Mastercard" }).click();
+  await page.getByRole("link", { name: "Mastercard" }).click();
   await expect(listedRows).toHaveCount(1);
   await expect(listedRows.first()).toContainText("e2e-mastercard");
 
-  await page.getByRole("link", { name: "Bancaria" }).click();
+  await page.getByRole("link", { name: "Hello bank" }).click();
   await expect(listedRows).toHaveCount(10);
   await expect(movementRows).toHaveCount(10);
   await expect(
